@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚖️ نظام الميزان — Eng. Ahmed Adma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ VARIABLES ═══════════════════════════════════════════════════════════ */
+:root {
+  --bg:       #080c10;
+  --surface:  #0d1117;
+  --border:   #1c2128;
+  --border2:  #30363d;
+  --text:     #e6edf3;
+  --muted:    #7d8590;
+  --blue:     #1f6feb;
+  --blue2:    #388bfd;
+  --green:    #3fb950;
+  --green2:   #56d364;
+  --orange:   #e3b341;
+  --purple:   #bc8cff;
+  --red:      #f85149;
+  --teal:     #39c5cf;
+
+  --card-r:   12px;
+  --ff-ar:    'IBM Plex Sans Arabic', sans-serif;
+  --ff-mono:  'JetBrains Mono', monospace;
+}
+
+/* ═══ RESET ═══════════════════════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--ff-ar);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  direction: rtl;
+  overflow-x: hidden;
+}
+
+/* ═══ GRID BG ══════════════════════════════════════════════════════════════ */
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(31,111,235,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31,111,235,.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ═══ HEADER ══════════════════════════════════════════════════════════════ */
+.header {
+  position: sticky; top:0; z-index:100;
+  background: rgba(8,12,16,.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+}
+.logo {
+  display: flex; align-items: center; gap: 12px;
+}
+.logo-icon {
+  width:36px; height:36px;
+  background: linear-gradient(135deg, var(--blue), #0d3b66);
+  border-radius: 8px;
+  display:grid; place-items:center;
+  font-size:18px;
+}
+.logo-text h1 { font-size:15px; font-weight:700; color:var(--text); }
+.logo-text p  { font-size:11px; color:var(--muted); }
+
+.header-right { display:flex; align-items:center; gap:12px; }
+
+.live-dot {
+  display:flex; align-items:center; gap:6px;
+  font-size:12px; color: var(--green);
+}
+.live-dot::before {
+  content:'';
+  width:8px; height:8px; border-radius:50%;
+  background:var(--green);
+  box-shadow: 0 0 0 0 rgba(63,185,80,.5);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(63,185,80,.5); }
+  70%  { box-shadow: 0 0 0 8px rgba(63,185,80,0); }
+  100% { box-shadow: 0 0 0 0 rgba(63,185,80,0); }
+}
+
+.refresh-btn {
+  background: var(--border);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 6px 14px; border-radius:6px;
+  font-family: var(--ff-ar); font-size:12px; cursor:pointer;
+  transition: all .2s;
+}
+.refresh-btn:hover { background:var(--border2); }
+
+/* ═══ MAIN ════════════════════════════════════════════════════════════════ */
+main {
+  position: relative; z-index:1;
+  max-width: 1400px; margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* ═══ STATS GRID ══════════════════════════════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  padding: 20px;
+  position: relative; overflow:hidden;
+  transition: border-color .2s, transform .2s;
+}
+.stat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.stat-card::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+}
+.stat-card.blue::after   { background: var(--blue); }
+.stat-card.green::after  { background: var(--green); }
+.stat-card.orange::after { background: var(--orange); }
+.stat-card.purple::after { background: var(--purple); }
+.stat-card.teal::after   { background: var(--teal); }
+
+.stat-label {
+  font-size:11px; color:var(--muted); font-weight:600;
+  text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px;
+}
+.stat-value {
+  font-family: var(--ff-mono);
+  font-size:32px; font-weight:700;
+  line-height:1;
+}
+.stat-card.blue   .stat-value { color:var(--blue2); }
+.stat-card.green  .stat-value { color:var(--green2); }
+.stat-card.orange .stat-value { color:var(--orange); }
+.stat-card.purple .stat-value { color:var(--purple); }
+.stat-card.teal   .stat-value { color:var(--teal); }
+
+.stat-sub { font-size:11px; color:var(--muted); margin-top:8px; }
+
+/* ═══ SECTION ═════════════════════════════════════════════════════════════ */
+.section { margin-bottom: 24px; }
+.section-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:14px;
+}
+.section-title {
+  font-size:14px; font-weight:700; color:var(--muted);
+  display:flex; align-items:center; gap:8px;
+}
+.section-title span { color:var(--text); }
+
+/* ═══ TABLE ═══════════════════════════════════════════════════════════════ */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  overflow: hidden;
+}
+.table-scroll { overflow-x: auto; }
+table {
+  width:100%; border-collapse:collapse;
+  font-size:12.5px;
+}
+thead th {
+  background: #0d1117;
+  padding: 10px 12px;
+  color: var(--muted); font-weight:700;
+  text-align:center;
+  border-bottom: 1px solid var(--border);
+  white-space:nowrap;
+  font-size:11px; letter-spacing:.3px;
+}
+tbody td {
+  padding: 10px 12px;
+  text-align:center;
+  border-bottom: 1px solid var(--border);
+  transition: background .15s;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,.02); }
+
+.badge {
+  display:inline-block;
+  padding:2px 10px; border-radius:20px;
+  font-size:11px; font-weight:600;
+}
+.badge-sell  { background:rgba(63,185,80,.15); color:var(--green2); }
+.badge-buy   { background:rgba(31,111,235,.15); color:var(--blue2); }
+.badge-other { background:rgba(189,140,255,.15); color:var(--purple); }
+
+.mono { font-family:var(--ff-mono); }
+.col-net  { color:var(--green2); font-weight:700; font-family:var(--ff-mono); }
+.col-id   { color:var(--blue2);  font-weight:700; font-family:var(--ff-mono); }
+
+/* ═══ TWO-COL ══════════════════════════════════════════════════════════════ */
+.two-col {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:14px; margin-bottom:24px;
+}
+@media(max-width:768px){ .two-col { grid-template-columns:1fr; } }
+
+/* ═══ MINI CARD ═══════════════════════════════════════════════════════════ */
+.mini-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--card-r);
+  padding:20px;
+}
+.mini-card h3 {
+  font-size:13px; font-weight:700;
+  color:var(--muted); margin-bottom:16px;
+}
+
+/* ═══ BAR CHART ═══════════════════════════════════════════════════════════ */
+.bar-row {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:10px; font-size:12px;
+}
+.bar-label { width:70px; text-align:right; color:var(--muted); flex-shrink:0; }
+.bar-track { flex:1; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.bar-fill  { height:100%; border-radius:3px; transition:width 1s ease; }
+.bar-val   { width:50px; text-align:left; font-family:var(--ff-mono); font-size:11px; }
+
+/* ═══ OP LIST ══════════════════════════════════════════════════════════════ */
+.op-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 0; border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+.op-row:last-child { border-bottom:none; }
+.op-count {
+  font-family:var(--ff-mono);
+  font-weight:700; font-size:20px; color:var(--text);
+}
+
+/* ═══ DAILY TABLE ══════════════════════════════════════════════════════════ */
+.daily-row {
+  display:grid;
+  grid-template-columns: 1fr 60px 1fr;
+  gap:8px; align-items:center;
+  padding:8px 0; border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.daily-row:last-child { border-bottom:none; }
+.daily-date { color:var(--muted); font-family:var(--ff-mono); font-size:11px; }
+.daily-cnt  { text-align:center; background:var(--border); border-radius:4px; padding:2px 6px; font-size:11px; }
+.daily-net  { text-align:left; font-family:var(--ff-mono); color:var(--green2); font-weight:700; }
+
+/* ═══ DOWNLOAD BTN ════════════════════════════════════════════════════════ */
+.dl-btn {
+  display:inline-flex; align-items:center; gap:8px;
+  background: #1a4731; color:var(--green2);
+  border:1px solid #2ea043; border-radius:8px;
+  padding:10px 20px; font-size:13px; font-weight:700;
+  text-decoration:none; cursor:pointer;
+  font-family:var(--ff-ar);
+  transition:all .2s;
+}
+.dl-btn:hover { background:#213d2e; filter:brightness(1.1); }
+
+/* ═══ SETUP BANNER ════════════════════════════════════════════════════════ */
+.setup-banner {
+  background: linear-gradient(135deg, #0d2a4a, #0d3b66);
+  border: 1px solid #1f4e8a;
+  border-radius: var(--card-r);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display:none;
+}
+.setup-banner.show { display:block; }
+.setup-banner h3 { font-size:14px; font-weight:700; margin-bottom:10px; color:var(--blue2); }
+.setup-banner p  { font-size:13px; color:var(--muted); line-height:1.7; }
+.api-url-input {
+  display:flex; gap:8px; margin-top:14px;
+}
+.api-url-input input {
+  flex:1; background:var(--bg); border:1px solid var(--border2);
+  color:var(--text); padding:8px 12px; border-radius:6px;
+  font-family:var(--ff-mono); font-size:13px;
+  outline:none;
+}
+.api-url-input input:focus { border-color:var(--blue); }
+.api-url-input button {
+  background:var(--blue); color:white;
+  border:none; padding:8px 18px; border-radius:6px;
+  font-family:var(--ff-ar); font-size:13px; cursor:pointer;
+  font-weight:700;
+}
+.api-url-input button:hover { filter:brightness(1.15); }
+
+/* ═══ EMPTY STATE ══════════════════════════════════════════════════════════ */
+.empty {
+  text-align:center; padding:48px 20px;
+  color:var(--muted); font-size:13px;
+}
+.empty-icon { font-size:36px; margin-bottom:12px; }
+
+/* ═══ FOOTER ═══════════════════════════════════════════════════════════════ */
+.footer {
+  text-align:center; color:var(--muted);
+  font-size:11px; margin-top:40px;
+  border-top:1px solid var(--border); padding-top:20px;
+}
+.update-time {
+  font-size:11px; color:var(--muted);
+  font-family:var(--ff-mono);
+}
+
+/* ═══ SKELETON ════════════════════════════════════════════════════════════ */
+.skeleton {
+  background: linear-gradient(90deg, var(--border) 25%, var(--border2) 50%, var(--border) 75%);
+  background-size:400% 100%;
+  animation:shimmer 1.5s infinite;
+  border-radius:4px; height:20px; width:80%;
+}
+@keyframes shimmer { 0%{background-position:100% 50%} 100%{background-position:0 50%} }
+
+/* ═══ RESPONSIVE ══════════════════════════════════════════════════════════ */
+@media(max-width:600px){
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .stat-value { font-size:24px; }
+  main { padding:16px 12px 40px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">⚖️</div>
+    <div class="logo-text">
+      <h1>نظام الميزان</h1>
+      <p>Eng. Ahmed Adma — Weighing Systems</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="live-dot" id="liveStatus">متصل</span>
+    <span class="update-time" id="updateTime">--:--:--</span>
+    <button class="refresh-btn" onclick="loadAll()">🔄 تحديث</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+
+  <!-- SETUP BANNER -->
+  <div class="setup-banner show" id="setupBanner">
+    <h3>⚙️ إعداد الاتصال بالسيرفر</h3>
+    <p>أدخل رابط الـ API بتاعك من Render (بعد ما ترفعه):<br>
+       مثال: <code style="color:var(--blue2)">https://mizan-api.onrender.com</code></p>
+    <div class="api-url-input">
+      <input type="text" id="apiUrlInput" placeholder="https://your-app.onrender.com" />
+      <button onclick="saveApiUrl()">حفظ والاتصال</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-label">إجمالي التذاكر</div>
+      <div class="stat-value" id="s-total">—</div>
+      <div class="stat-sub">منذ البداية</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">وزن صافي اليوم (طن)</div>
+      <div class="stat-value" id="s-nettoday">—</div>
+      <div class="stat-sub" id="s-todaycount">— تذكرة اليوم</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">آخر وزن صافي (طن)</div>
+      <div class="stat-value" id="s-lastnet">—</div>
+      <div class="stat-sub">آخر عملية مسجلة</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">تذاكر اليوم</div>
+      <div class="stat-value" id="s-todaycnt">—</div>
+      <div class="stat-sub" id="s-date">—</div>
+    </div>
+  </div>
+
+  <!-- TWO COLS: Charts -->
+  <div class="two-col">
+
+    <!-- Daily Last 7 Days -->
+    <div class="mini-card">
+      <h3>📅 آخر 7 أيام</h3>
+      <div id="dailyList">
+        <div class="skeleton" style="margin:8px 0"></div>
+        <div class="skeleton" style="margin:8px 0;width:60%"></div>
+        <div class="skeleton" style="margin:8px 0;width:70%"></div>
+      </div>
+    </div>
+
+    <!-- Op Distribution -->
+    <div class="mini-card">
+      <h3>📊 توزيع العمليات</h3>
+      <div id="opList">
+        <div class="skeleton" style="margin:8px 0"></div>
+        <div class="skeleton" style="margin:8px 0;width:50%"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TABLE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🗂 <span>آخر 50 تذكرة</span></div>
+      <a class="dl-btn" id="dlBtn" href="#" onclick="downloadExcel(event)">
+        📥 تحميل Excel
+      </a>
+    </div>
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>رقم العربية</th>
+              <th>وزن الدخول</th>
+              <th>وزن الخروج</th>
+              <th>الوزن الصافي</th>
+              <th>السائق</th>
+              <th>العميل</th>
+              <th>الحمولة</th>
+              <th>نوع العملية</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsBody">
+            <tr><td colspan="10"><div class="empty"><div class="empty-icon">⏳</div>جاري تحميل البيانات...</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="footer">
+  ⚖️ Eng. Ahmed Adma Weighing Systems &nbsp;|&nbsp;
+  <span id="footerTime">--</span>
+</div>
+
+<script>
+// ═══ CONFIG ════════════════════════════════════════════════════════════════
+const LS_KEY = 'mizan_api_url';
+let API_URL = localStorage.getItem(LS_KEY) || '';
+
+function saveApiUrl() {
+  const val = document.getElementById('apiUrlInput').value.trim().replace(/\/$/, '');
+  if (!val.startsWith('http')) { alert('الرابط غير صحيح'); return; }
+  localStorage.setItem(LS_KEY, val);
+  API_URL = val;
+  document.getElementById('setupBanner').classList.remove('show');
+  loadAll();
+}
+
+// Show banner if no URL saved
+window.addEventListener('DOMContentLoaded', () => {
+  if (API_URL) {
+    document.getElementById('apiUrlInput').value = API_URL;
+    document.getElementById('setupBanner').classList.remove('show');
+    loadAll();
+  } else {
+    document.getElementById('setupBanner').classList.add('show');
+  }
+  // Auto-refresh every 30s
+  setInterval(loadAll, 30000);
+});
+
+// ═══ FETCH HELPERS ═════════════════════════════════════════════════════════
+async function apiFetch(path) {
+  if (!API_URL) return null;
+  try {
+    const r = await fetch(API_URL + path);
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } catch(e) {
+    setOffline();
+    return null;
+  }
+}
+
+function setOffline() {
+  const el = document.getElementById('liveStatus');
+  el.textContent = 'غير متصل';
+  el.style.color = 'var(--red)';
+  el.style.setProperty('--green','var(--red)');
+}
+
+function setOnline() {
+  const el = document.getElementById('liveStatus');
+  el.textContent = 'متصل';
+  el.style.color = 'var(--green)';
+}
+
+// ═══ LOAD ALL ══════════════════════════════════════════════════════════════
+async function loadAll() {
+  const [stats, tickets] = await Promise.all([
+    apiFetch('/api/stats'),
+    apiFetch('/api/tickets?limit=50'),
+  ]);
+  if (stats)   renderStats(stats);
+  if (tickets) renderTickets(tickets);
+  if (stats || tickets) setOnline();
+  const now = new Date().toLocaleTimeString('ar-EG');
+  document.getElementById('updateTime').textContent = now;
+  document.getElementById('footerTime').textContent =
+    'آخر تحديث: ' + new Date().toLocaleString('ar-EG');
+}
+
+// ═══ RENDER STATS ══════════════════════════════════════════════════════════
+function renderStats(s) {
+  setText('s-total',     s.total ?? '—');
+  setText('s-nettoday',  s.net_today ?? '—');
+  setText('s-lastnet',   s.last_net ?? '—');
+  setText('s-todaycnt',  s.today_count ?? '—');
+  setText('s-todaycount', `${s.today_count ?? '—'} تذكرة اليوم`);
+  setText('s-date', new Date().toLocaleDateString('ar-EG', {weekday:'long',year:'numeric',month:'long',day:'numeric'}));
+
+  // Daily chart
+  if (s.daily_last7 && s.daily_last7.length) {
+    const maxNet = Math.max(...s.daily_last7.map(d => d.net || 0), 1);
+    const colors = ['#1f6feb','#388bfd','#58a6ff','#79c0ff','#a5d6ff','#cae8ff','#ddf4ff'];
+    document.getElementById('dailyList').innerHTML =
+      s.daily_last7.map((d, i) => `
+        <div class="daily-row">
+          <div class="daily-date">${d.date}</div>
+          <div class="daily-cnt">${d.count}</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;">
+              <div style="height:100%;width:${(d.net/maxNet*100).toFixed(1)}%;background:${colors[i%7]};border-radius:3px;"></div>
+            </div>
+            <span class="daily-net">${(d.net||0).toFixed(2)}</span>
+          </div>
+        </div>
+      `).join('');
+  } else {
+    document.getElementById('dailyList').innerHTML = '<div class="empty"><div class="empty-icon">📭</div>لا بيانات</div>';
+  }
+
+  // Op distribution
+  if (s.op_distribution && Object.keys(s.op_distribution).length) {
+    const total = Object.values(s.op_distribution).reduce((a,b)=>a+b,0);
+    const opColors = { 'بيع': 'var(--green2)', 'شراء': 'var(--blue2)', 'أخرى': 'var(--purple)' };
+    document.getElementById('opList').innerHTML =
+      Object.entries(s.op_distribution).map(([op, cnt]) => `
+        <div class="op-row">
+          <div>
+            <span class="badge ${op==='بيع'?'badge-sell':op==='شراء'?'badge-buy':'badge-other'}">${op}</span>
+          </div>
+          <div style="flex:1;margin:0 14px;">
+            <div class="bar-track" style="height:4px">
+              <div class="bar-fill" style="width:${(cnt/total*100).toFixed(1)}%;background:${opColors[op]||'var(--purple)'}"></div>
+            </div>
+          </div>
+          <span class="op-count">${cnt}</span>
+        </div>
+      `).join('');
+  } else {
+    document.getElementById('opList').innerHTML = '<div class="empty"><div class="empty-icon">📊</div>لا بيانات</div>';
+  }
+}
+
+// ═══ RENDER TICKETS ════════════════════════════════════════════════════════
+function renderTickets(tickets) {
+  const tbody = document.getElementById('ticketsBody');
+  if (!tickets.length) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty"><div class="empty-icon">📭</div>لا توجد تذاكر مسجلة</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = tickets.map(t => {
+    const badgeCls = t.op_type==='بيع'?'badge-sell':t.op_type==='شراء'?'badge-buy':'badge-other';
+    const date = t.date ? t.date.substring(0,16) : '—';
+    return `<tr>
+      <td class="col-id">${t.ticket_no}</td>
+      <td>${t.truck_num||'—'}</td>
+      <td class="mono">${t.weight_in||'—'}</td>
+      <td class="mono">${t.weight_out||'—'}</td>
+      <td class="col-net">${t.net_weight||'—'}</td>
+      <td>${t.driver_name||'—'}</td>
+      <td>${t.client_name||'—'}</td>
+      <td>${t.cargo||'—'}</td>
+      <td><span class="badge ${badgeCls}">${t.op_type||'—'}</span></td>
+      <td class="mono" style="font-size:11px;color:var(--muted)">${date}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══ DOWNLOAD ══════════════════════════════════════════════════════════════
+function downloadExcel(e) {
+  e.preventDefault();
+  if (!API_URL) { alert('حدد رابط السيرفر أولاً'); return; }
+  window.open(API_URL + '/api/download', '_blank');
+}
+
+// ═══ UTIL ══════════════════════════════════════════════════════════════════
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+</script>
+</body>
+</html>
